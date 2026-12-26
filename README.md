@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React_Native-0.83.4-61dafb?style=for-the-badge&logo=react" alt="React Native" />
-  <img src="https://img.shields.io/badge/Expo-55.0.14-000000?style=for-the-badge&logo=expo" alt="Expo" />
+  <img src="https://img.shields.io/badge/React_Native-0.83.6-61dafb?style=for-the-badge&logo=react" alt="React Native" />
+  <img src="https://img.shields.io/badge/Expo-55-000000?style=for-the-badge&logo=expo" alt="Expo" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=for-the-badge&logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
@@ -29,16 +29,16 @@
 
 ## 📱 Features
 
-NovaGlow AI is designed with a reliable dual-mode execution strategy. It functions in offline mode using client-side graphics engines, and connects to high-performance AI models when the Supabase backend is configured.
+NovaGlow AI is designed with a reliable dual-mode execution strategy. It works offline with on-device editing. The AI features need the Supabase backend in `supabase/`, which is not deployed.
 
 ### Feature Matrix
 
 | Feature | Local MVP Engine | AI Backend Capability | Status |
 | :--- | :--- | :--- | :--- |
 | **Beauty Studio** | Retouch sliders, smoothing, bilateral skin filters, eye widen | Multi-point face landmarks, advanced morphs | **Functional** ✅ |
-| **Background Swap** | Local backdrop composition, vignetted framing presets | Automatic background segmentation (Supabase RMBG-1.4) | **Functional** ✅ |
-| **Object Eraser** | Multi-touch brush masking, dynamic radius box-blur healing | Stable Diffusion Inpainting / Fills | **Functional** ✅ |
-| **AI Avatar** | Style-specific image manipulation (`expo-image-manipulator`) | Text-to-image Gemini multi-style generation | **Functional** ✅ |
+| **Background Swap** | Local backdrop composition, vignetted framing presets | Automatic background removal (RMBG-1.4) | Local version works. AI removal shows "Coming Soon" in the app 🚧 |
+| **Object Eraser** | Brush masking with blur | AI inpainting | Local blur works. AI fill needs the backend 🚧 |
+| **AI Avatar** | None | Gemini image generation | Edge function written. Shows "Coming Soon" in the app 🚧 |
 | **AI Story** | magazine, retro, neon, influencer carousels with overlays | Layout auto-generation | **Functional** ✅ |
 | **Compare Mode** | Real-time viewport opacity toggle (before/after) | N/A | **Functional** ✅ |
 | **Export/Share** | High-fidelity canvas rendering (`react-native-view-shot`) | N/A | **Functional** ✅ |
@@ -130,6 +130,15 @@ graph TD
 * **Secrets & Keys**: All API keys, endpoint configurations, and credentials are kept out of the repository. `.env` and `.env.local` are explicitly blocked in `.gitignore`.
 * **Static Analysis**: TypeScript compilations and Jest verification test suites are integrated to prevent runtime failures.
 * **Base64 Crash Prevention**: Highly sensitive API paths utilize optional chaining and safe base64 decoding utilities to shield the app from runtime crashes.
+
+---
+
+## 🧪 Tests
+
+```bash
+npm run typecheck
+npm test        # 27 tests
+```
 
 ---
 

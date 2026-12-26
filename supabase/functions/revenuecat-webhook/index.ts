@@ -21,21 +21,24 @@ const ACTIVE_EVENTS = new Set([
     'UNCANCELLATION',
 ])
 
+// Only EXPIRATION ends access. CANCELLATION means auto-renew was switched off (the user
+// has paid until the period ends), and BILLING_ISSUE can still recover.
 const INACTIVE_EVENTS = new Set([
-    'CANCELLATION',
     'EXPIRATION',
-    'BILLING_ISSUE',
-    'SUBSCRIBER_ALIAS',
 ])
 
 Deno.serve(async (req: Request) => {
     // Validate Authorization header
     const secret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET')
-    if (secret) {
-        const auth = req.headers.get('Authorization') ?? ''
-        if (auth !== `Bearer ${secret}`) {
-            return new Response('Unauthorized', { status: 401 })
-        }
+    if (!secret) {
+        // Refuse instead of skipping the check: otherwise anyone who finds this URL
+        // could give themselves the premium plan.
+        console.error('REVENUECAT_WEBHOOK_SECRET is not set')
+        return new Response('Webhook is not configured', { status: 500 })
+    }
+    const auth = req.headers.get('Authorization') ?? ''
+    if (auth !== `Bearer ${secret}`) {
+        return new Response('Unauthorized', { status: 401 })
     }
 
     let body: Record<string, any>
@@ -61,10 +64,15 @@ Deno.serve(async (req: Request) => {
     const isInactive = INACTIVE_EVENTS.has(event.type)
 
     if (isPremium || isInactive) {
-        await supabase
+        const { error } = await supabase
             .from('profiles')
             .update({ plan_type: isPremium ? 'premium' : 'free' })
             .eq('id', appUserId)
+        if (error) {
+            // A non-200 answer makes RevenueCat send the event again
+            console.error('Plan update failed:', error.message)
+            return new Response('Database error', { status: 500 })
+        }
     }
 
     return new Response('OK', { status: 200 })
