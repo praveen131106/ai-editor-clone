@@ -55,3 +55,7 @@ android/
 
 # Expo specific
 .expo-shared/
+
+# Supabase CLI state
+supabase/.temp/
+supabase/.branches/
